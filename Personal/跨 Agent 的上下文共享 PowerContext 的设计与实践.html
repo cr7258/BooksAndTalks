@@ -1091,11 +1091,19 @@ html.static *,html.static *::before,html.static *::after { animation: none !impo
 #architecture .headline { animation: none; }
 #architecture .stage { top: 202px; bottom: 110px; }
 
-#concepts .stage { inset: 180px 0 90px; }
+#concepts .stage { inset: 180px 0 102px; }
 #concepts iframe { display: block; width: 100%; height: 100%; border: 0; }
+#concepts footer a { font-size: 18px; line-height: 1.6; }
+#concepts footer a strong { color: var(--primary-text); white-space: nowrap; }
+#concepts footer a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
 .reveal.overview #concepts iframe { pointer-events: none; }
+@media screen and (max-width: 1279px), screen and (max-aspect-ratio:10/11) {
+  #concepts footer .reference-author { display: block; }
+  #concepts .stage { bottom: 120px; }
+}
 @media screen and (max-aspect-ratio:10/11) {
-  #concepts .stage { inset: 158px 0 92px; }
+  #concepts .stage { inset: 158px 0 136px; }
+  #concepts footer a { font-size: 25px; }
 }
 
 .reveal [id^="magpie-"] .stage { top: 196px; bottom: 110px; }
@@ -2418,6 +2426,9 @@ function playSourceTour(tour, still) {
     font: 500 1.45cqw/1.65 var(--serif); text-wrap: pretty;
   }
   .example p + p { margin-top: .8em }
+  .example:has(p + ol) :is(p + p, ol + p) { margin-top: .4em }
+  .example p + ol li + li { margin-top: 0 }
+  .example p strong { display: block; color: #245c99; font-weight: 700 }
   .example ul, .example ol { margin: 0; padding-left: 1.25em }
   .example li::marker { color: #245c99; font-weight: 600 }
   .example li + li, .example p + ul, .example ul + p { margin-top: .5em }
@@ -2468,6 +2479,8 @@ function playSourceTour(tour, still) {
     .long h2 { margin: 0 0 1.2cqw }
     .long .body, .long .example { font-size: max(12px,3.45cqw); line-height: 1.4 }
     .long .example { padding: 2cqw 2.5cqw }
+    .long .example:has(ol) p:not(:has(+ ol)) strong { display: inline; margin-right: .5em }
+    .long .example p + ol { margin-top: 0 }
     .long .example &gt; * + *, .long .example li + li { margin-top: .35em }
     .open .book { transform: none }
     .left::before { font-size: 4cqw }
@@ -2952,7 +2965,7 @@ const pages = [
   {
     name: 'Source',
     summary: '原始对话、文档和记录',
-    body: 'Source 保留讨论原文、设计文档或测试记录。同一段话里可能定了好几件事。以后想核对当时的说法，还能回到原文查看。',
+    body: 'Source 是未经提炼的原始材料，如对话、文件和任务记录，是生成记忆和追溯知识来源的依据。',
     example: [
       '“Atlas 知识库的全文检索和向量检索都用 OceanBase。如果向量检索超时，就先把全文检索的结果返回给用户，别让整个搜索请求都失败。”'
     ],
@@ -2961,7 +2974,7 @@ const pages = [
   {
     name: 'Atomic Memory',
     summary: '一条独立的事实或决定',
-    body: '一条原子记忆只记一件事。刚才那段讨论可以拆成两条，分别记录数据库选型和超时处理。以后调整超时策略，只要改第二条就行。',
+    body: '整理后的单条可复用事实、偏好、决策或约束，可显式写入或由模型从 Source 抽取，并通过引用关联依据。',
     items: [records['atomic-memory'].content.text,records.fallback.content.text],
     numbered: true,
     target: 'source', accent: 'card-new card-second', focus: [357,173,1.76]
@@ -2969,54 +2982,74 @@ const pages = [
   {
     name: 'Topic Memory',
     summary: '一个主题的来龙去脉',
-    body: '话题记忆把同一主题下的几次决定和相关背景整理到一起。新同事接手时，可以先看摘要了解现状，再读详情弄清方案是怎么演变的。',
+    body: '围绕同一主题组织的长期记忆，将相关事实、决策和背景信息整理为标题、摘要和详情，支持持续更新和按需读取。',
+    long: true,
+    labels: ['标题','摘要','详情'],
     example: [
-      '新同事在旧文档里看到 SQLite，代码里却用的是 OceanBase。',
-      '《Atlas 知识库的搜索架构》里写得很清楚：起初用 SQLite 做向量检索，后来加入全文检索。迁到 OceanBase 后，两种检索都保留了。'
+      'Atlas 知识库搜索架构',
+      '基于 OceanBase 的混合检索方案，支持全文检索、向量检索及超时降级。',
+      '全文检索和向量检索均使用 OceanBase。当向量检索超时时，仅返回全文检索结果。'
     ],
     target: 'topics', accent: 'pick-1', focus: [406,167,2.38]
   },
   {
     name: 'Profile',
     summary: '项目背景与团队习惯',
-    body: '项目画像保存团队长期沿用的背景和协作习惯。如果换个任务、换个 Agent 还要交代同一件事，就适合把它写进画像。',
+    body: '描述用户、团队或项目的长期背景、偏好和协作习惯，为 Agent 提供跨会话共享的上下文信息。',
+    long: true,
+    labels: ['项目背景','语言偏好','协作规范'],
     example: [
-      'Atlas 是企业内部的知识库，文档按项目组织，访问权限沿用各项目的设置。',
-      '团队习惯用中文写技术方案和 PR 说明。修改搜索逻辑时，随 PR 附上测试结果和复现步骤。'
+      'Atlas 是企业内部知识库，文档按项目组织，访问权限按项目隔离。',
+      '技术方案、代码注释和 PR 说明统一使用中文。',
+      '修改搜索逻辑时，提交 PR 需附上测试结果和复现步骤。'
     ],
     target: 'profile', focus: [381,82,2.38]
   },
   {
     name: 'Handoff',
     summary: '工作进度与任务交接',
-    body: '任务还没做完，但要换一个 Agent 或新会话继续时，用 Handoff 交接。接手的人能看到已经做到哪一步、哪些还没验证，以及下一步该做什么。',
+    body: '用于跨 Agent 或跨会话的工作交接，记录任务目标、当前进度、待解决问题和下一步行动，使后续工作能够接续进行。',
+    long: true,
+    labels: ['任务目标','当前进度','待解决问题','下一步'],
     example: [
-      '向量检索超时后，Atlas 已经能返回全文结果，但前端还不知道这次搜索降级了。',
-      '接手的人要补上降级标记，再写测试检查这个标记。真实服务上的表现还没验证。'
+      '实现 Atlas 混合检索的超时降级机制。',
+      '向量检索超时时，已支持返回全文检索结果。',
+      '前端无法识别本次搜索是否发生降级。',
+      '增加降级标记，补充单元测试并验证真实服务。'
     ],
     target: 'topics', accent: 'handoff', focus: [371,157,2.4]
   },
   {
     name: 'Experience',
     summary: '实践中积累的经验和教训',
-    body: '做完一次测试或排查后，如果结果会影响下次的判断，就把它记成经验。写清当时做了什么、结果怎样，以及下次要注意什么。',
+    body: 'Experience：经过验证的叙事（情境 → 行动 → 结果 → 教训），说明当时发生了什么、学到了什么。',
+    long: true,
+    labels: ['情境','行动','结果','经验教训'],
     example: [
-      '模拟向量检索超时后，页面看起来一切正常。查了响应才发现，返回的只有全文检索结果。',
-      '以后测这个分支，除了核对结果，还要确认前端能识别降级状态。'
+      'Atlas 混合检索需要支持向量检索超时降级。',
+      '模拟向量检索超时，检查接口响应和前端展示。',
+      '接口正常返回全文检索结果，但前端无法识别降级状态。',
+      '验证降级机制时，不仅要检查返回结果，还要确认降级状态能够被调用方识别。'
     ],
     target: 'catalog', accent: 'drawer', focus: [424,212,2.38]
   },
   {
     name: 'Skill',
-    summary: '操作步骤和检查方法',
+    summary: '可复用的操作流程',
     long: true,
-    body: '如果一项工作需要反复做，可以把操作步骤和验收标准写成 Skill。下次遇到同类任务，Agent 就能照着做，并判断结果是否符合预期。',
+    body: '可复用的操作流程，包含名称、描述、执行指令和验证步骤，用于指导 Agent 完成同类任务并验证执行结果。',
+    labels: ['名称','描述','执行步骤','验证标准'],
+    example: [
+      'Atlas 搜索降级验证',
+      '验证向量检索超时时，混合检索能否正确降级。',
+      '',
+      '仅返回全文检索结果，且响应中包含降级标记。'
+    ],
+    itemsAfter: 2,
     items: [
-      '准备两种检索都能找到的文档。',
-      '确认两种检索都能正常返回。',
+      '准备全文和向量检索均可命中的文档。',
       '模拟向量检索超时。',
-      '核对返回的全文检索结果。',
-      '确认响应中标明了本次降级。'
+      '发起搜索请求并检查响应。'
     ],
     numbered: true,
     target: 'atoms', accent: 'manual', focus: [436,133,2.44]
@@ -3024,33 +3057,44 @@ const pages = [
   {
     name: 'Prompt',
     summary: '指导模型提取和整理记忆',
-    body: 'PowerContext 有默认的记忆提取规则。团队对记录方式有特别要求时，可以补充一段指令，比如提醒模型分清计划和进度。',
+    body: '用于指导模型进行记忆提取、知识整理和内容生成的提示词，支持在不同 Scope 内自定义配置和版本管理。',
     long: true,
-    example: records.prompt.instructions.split('\n'),
+    labels: ['适用场景','提取规则'],
+    example: ['Atlas 项目技术决策提取',''],
+    items: [
+      '仅提取已确认的技术决策和约束。',
+      '区分技术方案与实际开发进度。',
+      '保留关键技术参数及适用条件。',
+      '不将尚未确认的讨论记录为正式决策。'
+    ],
+    numbered: true,
     target: 'atoms', accent: 'prompt', focus: [397,122,2.5]
   },
   {
     name: 'Dream',
     summary: '检查记忆并提出修订建议',
-    body: '项目有了新决定，原来的说明可能还没来得及更新。可以请 Dream 对照新证据提出修改建议。审核通过后，修改才会生效。',
+    body: '基于已有记忆和相关证据，对项目知识进行反思、整理和优化，生成修订建议，经审核通过后更新原有知识。',
     long: true,
+    labels: ['现有记忆','新增证据','修订建议','审核状态'],
     example: [
-      '《Atlas 知识库的搜索架构》中介绍了全文检索和向量检索，但没有说明两种检索的结果如何合并。',
-      '后续的技术讨论已经确定采用 RRF 融合排序。',
-      '建议在原有说明中补充：全文检索和向量检索分别返回排序结果，再通过 RRF 合并为最终的搜索列表。'
+      '向量检索超时时，Atlas 仅返回全文检索结果。',
+      '测试发现，前端无法区分正常结果和降级结果。',
+      '在《Atlas 知识库搜索架构》中补充：降级时，接口须在响应中标明降级状态。',
+      '待审核。批准后才会生成新版主题记忆。'
     ],
     target: 'dream', accent: 'dream-0 dream-1', focus: [440,100,2.34]
   },
   {
     name: 'PreparedContext',
     summary: '为当前任务挑选的上下文',
-    body: 'PowerContext 按当前任务挑选记忆和经验，整理成一份临时参考资料。其他模块的开发记录与本次评审无关，无需一并提供。',
+    body: '根据当前任务，将相关的原子记忆、主题记忆、项目画像和已审核的经验按需组装，为 Agent 提供执行任务所需的上下文。',
     long: true,
-    example: ['Claude Code 正在审查 Atlas 知识库搜索接口的 PR。本次评审可以参考以下项目记忆：'],
-    items: [
-      '全文检索和向量检索都使用 OceanBase。',
-      '向量检索超时时，只返回全文检索结果。',
-      '测试搜索降级时，需要确认调用方能够识别降级状态。'
+    labels: [null,'Atomic Memory','Topic Memory','Experience'],
+    example: [
+      'Claude Code 评审 Atlas 搜索接口的 PR。',
+      '向量检索超时时，仅返回全文检索结果。',
+      'Atlas 采用 OceanBase 实现全文检索与向量检索的混合搜索。',
+      '验证降级机制时，需要确认调用方能够识别降级状态。'
     ],
     target: 'budget', accent: 'block-0 block-1 block-2 fly-0 fly-1 fly-2', focus: [475,220,1.5]
   }
@@ -3162,9 +3206,14 @@ function setBook(open) {
     $('.body').textContent = concept.body;
     $('#book').classList.toggle('long',!!concept.long);
     const example = $('.example');
-    example.replaceChildren(...(concept.example ?? []).map(text =&gt; {
+    example.replaceChildren(...(concept.example ?? []).map((text, i) =&gt; {
       const paragraph = document.createElement('p');
       paragraph.textContent = text;
+      if (concept.labels?.[i]) {
+        const label = document.createElement('strong');
+        label.textContent = concept.labels[i];
+        paragraph.prepend(label);
+      }
       return paragraph;
     }));
     if (concept.items) {
@@ -3174,7 +3223,8 @@ function setBook(open) {
         item.textContent = text;
         list.append(item);
       }
-      example.append(list);
+      if (concept.itemsAfter != null) example.children[concept.itemsAfter].after(list);
+      else example.append(list);
     }
   }
   if (open) scene.classList.remove('closing');
@@ -3288,7 +3338,10 @@ select(-1);
 &lt;/script&gt;&lt;/body&gt;
 &lt;/html&gt;
 "></iframe></div>
-      <footer><div class="page-no"><b>12</b> / 32</div></footer>
+      <footer>
+        <a href="https://stv.pm/talks/mushenzhen-aaif-2026/en/#13" target="_blank" rel="noopener noreferrer">参考 PowerContext：开源上下文服务打通 Agent 跨端接力 <span class="reference-author">By <strong>Steven Lynn</strong></span></a>
+        <div class="page-no"><b>12</b> / 32</div>
+      </footer>
     </div>
     
   </section>
